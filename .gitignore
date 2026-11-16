@@ -48,3 +48,9 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# IPUMS data: large files, and IPUMS terms don't allow redistribution
+data/raw/
+data/processed/
+*.csv.gz
+*.dat.gz
