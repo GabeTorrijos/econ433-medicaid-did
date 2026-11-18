@@ -24,7 +24,7 @@ stargazer(r1, type="text")
 
 # Add individual controls (categorical controls go in as fixed effects,
 # which gives the same TREATED estimate as dummies but uses less memory)
-r2 <- felm(UNINSURED ~ TREATED + AGE + I(AGE^2) | STATEFIP + YEAR + SEX + RACE + HISPAN + EDUC +MARST | 0 | STATEFIP, data=df, weights=df$PERWT)
+r2 <- felm(UNINSURED ~ TREATED + AGE + I(AGE^2) | STATEFIP + YEAR + SEX + RACE + HISPAN + EDUC + MARST | 0 | STATEFIP, data=df, weights=df$PERWT)
 
 stargazer(r1, r2, type="text", keep="TREATED")
 
