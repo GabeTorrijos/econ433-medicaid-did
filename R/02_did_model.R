@@ -56,3 +56,51 @@ trend_plot
 # Save the plot to the output folder so it can be committed to GitHub
 dir.create(here("output"), showWarnings=FALSE)
 ggsave(here("output", "trend_plot.png"), plot=trend_plot, width=8, height=5, dpi=300)
+
+# Event study sample: 2014 expansion states versus states untreated through 2019
+es_df <- df %>%
+  filter(EXPANDED_2014 | UNTREATED_2019)
+
+# Create one dummy per year that is 1 for people in 2014 expansion states
+# in that year (2013 is left out as the reference year)
+for (y in c(2008:2012, 2014:2019)) {
+  es_df[[paste0("EXP_", y)]] <- as.numeric(es_df$EXPANDED_2014 & es_df$YEAR==y)
+}
+
+# Check the sample and the new dummies
+length(unique(es_df$STATEFIP))
+table(es_df$YEAR, es_df$EXP_2014)
+
+# Run the event study regression: the gap between expansion and comparison
+# states in each year, relative to 2013
+es <- felm(UNINSURED ~ EXP_2008 + EXP_2009 + EXP_2010 + EXP_2011 + EXP_2012 +
+             EXP_2014 + EXP_2015 + EXP_2016 + EXP_2017 + EXP_2018 + EXP_2019 |
+             STATEFIP + YEAR | 0 | STATEFIP, data=es_df, weights=es_df$PERWT)
+
+stargazer(es, type="text")
+
+# Pull the coefficients and standard errors out of the event study model
+# (multiplied by 100 so the plot is in percentage points)
+es_coef <- summary(es)$coefficients
+es_plot_df <- data.frame(YEAR=c(2008:2012,2014:2019),
+                         estimate=100*es_coef[, 1],
+                         se=100*es_coef[, 2])
+
+# Add the reference year (2013) at zero and build 95% confidence intervals
+es_plot_df <- rbind(es_plot_df, data.frame(YEAR=2013, estimate=0, se=0))
+es_plot_df$lower <- es_plot_df$estimate - 1.96*es_plot_df$se
+es_plot_df$upper <- es_plot_df$estimate + 1.96*es_plot_df$se
+
+# Create the event study plot
+es_plot <- ggplot(data=es_plot_df) +
+  geom_hline(yintercept=0) +
+  geom_vline(xintercept=2013.5, linetype="dashed") +
+  geom_pointrange(aes(x=YEAR, y=estimate, ymin=lower, ymax=upper)) +
+  scale_x_continuous(breaks=2008:2019) +
+  labs(x="Year", y="Change in uninsured rate vs. 2013 (percentage points)",
+       title="Event study: effect of 2014 Medicaid expansion")
+
+es_plot
+
+# Save the plot to the output folder
+ggsave(here("output", "event_study.png"), plot=es_plot, width=8, height=5, dpi=300)
