@@ -122,3 +122,19 @@ pa2 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=df_nokids
 
 stargazer(r1, pa1, pa2, type="text", keep="TREATED",
           column.labels=c("All", "Parents", "No kids"))
+
+# Collect the main results into a small table for 04_results.R
+# (pulls the estimate, clustered standard error, and sample size from a model)
+get_row <- function(model, label, term="TREATED") {
+  ct <- summary(model)$coefficients
+  data.frame(spec=label, estimate=ct[term, 1], se=ct[term, 2], n=model$N)
+}
+
+results_02 <- rbind(get_row(r1, "Baseline"),
+                    get_row(r2, "With controls"),
+                    get_row(pa1, "Parents"),
+                    get_row(pa2, "No kids"))
+results_02
+
+dir.create(here("data", "processed"), showWarnings=FALSE)
+saveRDS(results_02, here("data", "processed", "results_02.rds"))

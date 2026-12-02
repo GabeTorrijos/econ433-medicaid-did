@@ -109,3 +109,18 @@ p1 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=placebo, w
 
 stargazer(b1, p1, type="text", keep="TREATED",
           column.labels=c("Main sample(138% or less)", "Placebo (above 400%"))
+
+# Collect the robustness results into a small table for 04_results.R
+# (pulls the estimate, clustered standard error, and sample size from a model)
+get_row <- function(model, label, term="TREATED") {
+  ct <- summary(model)$coefficients
+  data.frame(spec=label, estimate=ct[term, 1], se=ct[term, 2], n=model$N)
+}
+
+results_03 <- rbind(get_row(b2, "Ages 26-64"),
+                    get_row(b3, "Drop early expanders"),
+                    get_row(b4, "Fractional-year timing", term="TREATED_FRAC"),
+                    get_row(p1, "Placebo (above 400% of poverty)"))
+results_03
+
+saveRDS(results_03, here("data", "processed", "results_03.rds"))
