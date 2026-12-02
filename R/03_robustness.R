@@ -6,6 +6,7 @@ library(dplyr)
 library(lfe)
 library(stargazer)
 library(here)
+library(data.table)
 
 # Load the cleaned data from 01_clean.R
 df <- readRDS(here("data", "processed", "acs_clean.rds"))
@@ -64,3 +65,47 @@ b4 <- felm(UNINSURED ~ TREATED_FRAC | STATEFIP + YEAR | 0 | STATEFIP, data=df, w
 
 stargazer(b1, b4, type="text", keep="TREATED",
           column.labels=c("Baseline rule", "Fractional-year rule"))
+
+# Placebo check: people above 400% of the poverty line, who earn too much
+# to qualify for expanded Medicaid
+# Free up memory from the earlier samples
+rm(df, df_26, df_noearly)
+
+# Read the raw IPUMS extract again, keeping only the columns needed
+acs_all <- fread(here("data", "raw", "usa_00003.csv"),
+                 select=c("YEAR", "STATEFIP", "GQ", "PERWT", "AGE", "HCOVANY", "POVERTY"))
+
+# Keep private households, ages 19-64, and people above 400% of poverty
+placebo <- acs_all %>%
+  filter(GQ %in% c(1, 2, 5),
+         AGE>=19,
+         AGE<=64,
+         POVERTY>400)
+
+rm(acs_all)
+
+# Create a dummy that is 1 if the person has no health insurance
+placebo$UNINSURED <- as.numeric(placebo$HCOVANY==1)
+
+# Load the first treated year for each state and merge it in
+expansion_dates <- read.csv(here("data", "expansion_dates.csv"))
+expansion_dates <- expansion_dates %>%
+  select(statefip, first_treated_year)
+
+placebo <- placebo %>%
+  inner_join(expansion_dates, by=c("STATEFIP"="statefip"))
+
+# Create a dummy that is 1 if the person's state had expanded Medicaid
+# by that year (same rule as in 01_clean.R)
+placebo$TREATED <- as.numeric(!is.na(placebo$first_treated_year) & placebo$YEAR>=placebo$first_treated_year)
+
+# Check the placebo sample
+nrow(placebo)
+range(placebo$POVERTY)
+weighted.mean(placebo$UNINSURED, placebo$PERWT)
+
+# Run the same DiD regression on the placebo sample
+p1 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=placebo, weights=placebo$PERWT)
+
+stargazer(b1, p1, type="text", keep="TREATED",
+          column.labels=c("Main sample(138% or less)", "Placebo (above 400%"))
