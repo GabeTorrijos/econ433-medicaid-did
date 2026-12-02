@@ -104,3 +104,21 @@ es_plot
 
 # Save the plot to the output folder
 ggsave(here("output", "event_study.png"), plot=es_plot, width=8, height=5, dpi=300)
+
+# Parents vs. adults without children (secondary hypothesis)
+
+#Check the size and uninsured rate of each group
+df %>% 
+  group_by(PARENT) %>% 
+  summarize(n=n(), mean_uninsured=weighted.mean(UNINSURED, PERWT))
+
+# Split the sample
+df_parent <- df %>% filter(PARENT==1)
+df_nokids <- df %>% filter(PARENT==0) 
+
+# Baseline DiD model on each group
+pa1 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=df_parent, weights=df_parent$PERWT)
+pa2 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=df_nokids, weights=df_nokids$PERWT)
+
+stargazer(r1, pa1, pa2, type="text", keep="TREATED",
+          column.labels=c("All", "Parents", "No kids"))
