@@ -9,17 +9,18 @@ library(here)
 # Load the results saved by 02_did_model.R and 03_robustness.R
 results_02 <- readRDS(here("data", "processed", "results_02.rds"))
 results_03 <- readRDS(here("data", "processed", "results_03.rds"))
+results_05 <- readRDS(here("data", "processed", "results_05.rds"))
 
 # Stack them into one table, in the order we want to show them
-results <- rbind(results_02, results_03)
+results <- rbind(results_02, results_03, results_05)
 spec_order <- c("Baseline", "With controls", "Ages 26-64", "Drop early expanders",
                 "Fractional-year timing", "Parents", "No kids",
-                "Placebo (above 400% of poverty)")
+                "Placebo (above 400% of poverty)", "Triple difference")
 results$spec <- factor(results$spec, levels=spec_order)
 results <- results %>%
   arrange(spec)
 
-# Check that all eight rows matched the order list (no NA labels)
+# Check that all nine rows matched the order list (no NA labels)
 nrow(results)
 results$spec
 
@@ -45,6 +46,7 @@ writeLines(c("# Main results",
              "",
              "Effect of Medicaid expansion on the probability of being uninsured, in percentage points.",
              "Standard errors are clustered by state; CI is a 95% confidence interval.",
+             "The triple difference compares adults at or below 138% of poverty with adults above 400%, so its N includes both groups.",
              "",
              knitr::kable(results_table, format="markdown", format.args=list(big.mark=","))),
            here("output", "results_table.md"))
