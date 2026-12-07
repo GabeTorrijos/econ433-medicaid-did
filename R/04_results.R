@@ -66,3 +66,6 @@ coef_plot
 
 # Save the plot to the output folder
 ggsave(here("output", "coef_plot.png"), plot=coef_plot, width=9, height=5, dpi=300)
+
+# For Dr. Kung: States expanded in different years. Is our two-way fixed effects model enough, 
+# or would you like us to use a newer estimator? 
