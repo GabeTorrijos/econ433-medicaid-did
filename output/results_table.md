@@ -13,6 +13,7 @@ The triple difference compares adults at or below 138% of poverty with adults ab
 |Fractional-year timing          |     -7.0| 1.4|     -9.8|     -4.2|  3,389,182|
 |Never-adopter controls          |     -6.7| 1.5|     -9.6|     -3.8|  3,080,093|
 |2014 expanders only             |     -7.1| 1.7|    -10.3|     -3.8|  3,031,827|
+|State linear trends             |     -5.1| 0.9|     -7.0|     -3.3|  3,389,182|
 |Parents                         |     -4.6| 1.5|     -7.6|     -1.6|  1,313,727|
 |No kids                         |     -8.5| 1.6|    -11.5|     -5.4|  2,075,455|
 |Placebo (above 400% of poverty) |     -0.9| 0.3|     -1.5|     -0.3|  9,575,022|

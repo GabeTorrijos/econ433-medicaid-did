@@ -87,6 +87,16 @@ c2 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=df_clean, 
 stargazer(b1, c1, c2, type="text", keep="TREATED",
           column.labels=c("Baseline", "Never-adopters", "2014 only"))
 
+# State-specific linear trends: let each state have its own straight-line
+# trend in the uninsured rate
+df$STATE_F <- factor(df$STATEFIP)
+df$TREND <- df$YEAR - 2008
+
+t1 <- felm(UNINSURED ~ TREATED | STATE_F + YEAR + TREND:STATE_F | 0 | STATEFIP, data=df, weights=df$PERWT)
+
+stargazer(b1, t1, type="text", keep="TREATED",
+          column.labels=c("Baseline", "State trends"))
+
 # Placebo check: people above 400% of the poverty line, who earn too much
 # to qualify for expanded Medicaid
 # Free up memory from the earlier samples
@@ -143,6 +153,7 @@ results_03 <- rbind(get_row(b2, "Ages 26-64"),
                     get_row(b4, "Fractional-year timing", term="TREATED_FRAC"),
                     get_row(c1, "Never-adopter controls"),
                     get_row(c2, "2014 expanders only"),
+                    get_row(t1, "State linear trends"),
                     get_row(p1, "Placebo (above 400% of poverty)"))
 results_03
 

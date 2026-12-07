@@ -15,7 +15,7 @@ results_05 <- readRDS(here("data", "processed", "results_05.rds"))
 results <- rbind(results_02, results_03, results_05)
 spec_order <- c("Baseline", "With controls", "Ages 26-64", "Drop early expanders",
                 "Fractional-year timing", "Never-adopter controls", "2014 expanders only",
-                "Parents", "No kids",
+                "State linear trends", "Parents", "No kids",
                 "Placebo (above 400% of poverty)", "Triple difference")
 results$spec <- factor(results$spec, levels=spec_order)
 results <- results %>%
