@@ -123,6 +123,19 @@ pa2 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=df_nokids
 stargazer(r1, pa1, pa2, type="text", keep="TREATED",
           column.labels=c("All", "Parents", "No kids"))
 
+# Formal test of the parents vs. no-kids gap
+# Give each group its own state and year fixed effects, so this matches
+# the two separate regressions above
+df$STATE_PARENT <- df$STATEFIP*10 + df$PARENT
+df$YEAR_PARENT <- df$YEAR*10 + df$PARENT
+
+# 1 only for parents in a state that has expanded Medicaid
+df$TREATED_PARENT <- df$TREATED*df$PARENT
+
+pa3 <- felm(UNINSURED ~ TREATED + TREATED_PARENT | STATE_PARENT + YEAR_PARENT | 0 | STATEFIP, data=df, weights=df$PERWT)
+
+stargazer(pa3, type="text")
+
 # Collect the main results into a small table for 04_results.R
 # (pulls the estimate, clustered standard error, and sample size from a model)
 get_row <- function(model, label, term="TREATED") {
