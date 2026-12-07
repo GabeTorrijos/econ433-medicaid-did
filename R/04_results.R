@@ -14,13 +14,14 @@ results_05 <- readRDS(here("data", "processed", "results_05.rds"))
 # Stack them into one table, in the order we want to show them
 results <- rbind(results_02, results_03, results_05)
 spec_order <- c("Baseline", "With controls", "Ages 26-64", "Drop early expanders",
-                "Fractional-year timing", "Parents", "No kids",
+                "Fractional-year timing", "Never-adopter controls", "2014 expanders only",
+                "Parents", "No kids",
                 "Placebo (above 400% of poverty)", "Triple difference")
 results$spec <- factor(results$spec, levels=spec_order)
 results <- results %>%
   arrange(spec)
 
-# Check that all nine rows matched the order list (no NA labels)
+# Check that all eleven rows matched the order list (no NA labels)
 nrow(results)
 results$spec
 

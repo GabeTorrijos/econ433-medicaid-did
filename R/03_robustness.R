@@ -66,10 +66,31 @@ b4 <- felm(UNINSURED ~ TREATED_FRAC | STATEFIP + YEAR | 0 | STATEFIP, data=df, w
 stargazer(b1, b4, type="text", keep="TREATED",
           column.labels=c("Baseline rule", "Fractional-year rule"))
 
+# Comparison group checks
+# Never-adopters oly: drop the 7 states that expanded after 2019
+df_never <- df %>%
+  filter(is.na(first_treated_year) | first_treated_year<=2019)
+
+# 2014 group only: also drop the states that expanded from 2015 to 2019
+df_clean <- df %>%
+  filter(first_treated_year %in% 2014 | is.na(first_treated_year) | first_treated_year>2019)
+
+# Check the number of stated in each sample
+length(unique(df_never$STATEFIP))
+length(unique(df_clean$STATEFIP))
+
+# Same baseline DiD regression on each sample
+c1 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=df_never, weights=df_never$PERWT)
+
+c2 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=df_clean, weights=df_clean$PERWT)
+
+stargazer(b1, c1, c2, type="text", keep="TREATED",
+          column.labels=c("Baseline", "Never-adopters", "2014 only"))
+
 # Placebo check: people above 400% of the poverty line, who earn too much
 # to qualify for expanded Medicaid
 # Free up memory from the earlier samples
-rm(df, df_26, df_noearly)
+rm(df, df_26, df_noearly, df_never, df_clean)
 
 # Read the raw IPUMS extract again, keeping only the columns needed
 acs_all <- fread(here("data", "raw", "usa_00003.csv"),
@@ -120,6 +141,8 @@ get_row <- function(model, label, term="TREATED") {
 results_03 <- rbind(get_row(b2, "Ages 26-64"),
                     get_row(b3, "Drop early expanders"),
                     get_row(b4, "Fractional-year timing", term="TREATED_FRAC"),
+                    get_row(c1, "Never-adopter controls"),
+                    get_row(c2, "2014 expanders only"),
                     get_row(p1, "Placebo (above 400% of poverty)"))
 results_03
 
