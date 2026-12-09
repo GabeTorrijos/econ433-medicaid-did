@@ -67,7 +67,7 @@ d1 <- felm(UNINSURED ~ TREATED_LOW | STATE_YEAR + STATE_LOW + YEAR_LOW | 0 | STA
 
 stargazer(d1, type="text", keep="TREATED_LOW")
 
-# Collect the triple-difference result for 04_results.R
+# Collect the triple-difference result for 06_results.R
 # (pulls the estimate, clustered standard error, and sample size from a model)
 get_row <- function(model, label, term="TREATED") {
   ct <- summary(model)$coefficients

@@ -141,7 +141,7 @@ p1 <- felm(UNINSURED ~ TREATED | STATEFIP + YEAR | 0 | STATEFIP, data=placebo, w
 stargazer(b1, p1, type="text", keep="TREATED",
           column.labels=c("Main sample(138% or less)", "Placebo (above 400%"))
 
-# Collect the robustness results into a small table for 04_results.R
+# Collect the robustness results into a small table for 06_results.R
 # (pulls the estimate, clustered standard error, and sample size from a model)
 get_row <- function(model, label, term="TREATED") {
   ct <- summary(model)$coefficients

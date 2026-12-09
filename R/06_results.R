@@ -21,7 +21,7 @@ results$spec <- factor(results$spec, levels=spec_order)
 results <- results %>%
   arrange(spec)
 
-# Check that all eleven rows matched the order list (no NA labels)
+# Check that all twelve rows matched the order list (no NA labels)
 nrow(results)
 results$spec
 

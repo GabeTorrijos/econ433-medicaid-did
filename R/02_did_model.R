@@ -136,7 +136,7 @@ pa3 <- felm(UNINSURED ~ TREATED + TREATED_PARENT | STATE_PARENT + YEAR_PARENT | 
 
 stargazer(pa3, type="text")
 
-# Collect the main results into a small table for 04_results.R
+# Collect the main results into a small table for 06_results.R
 # (pulls the estimate, clustered standard error, and sample size from a model)
 get_row <- function(model, label, term="TREATED") {
   ct <- summary(model)$coefficients
