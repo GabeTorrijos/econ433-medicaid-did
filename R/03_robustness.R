@@ -16,7 +16,7 @@ df <- readRDS(here("data", "processed", "acs_clean.rds"))
 df_26 <- df %>%
   filter(AGE >= 26)
 
-# Drop the six early exander states (CA, CT, DC, MN, NJ, WA)
+# Drop the six early expander states (CA, CT, DC, MN, NJ, WA)
 df_noearly <- df %>%
   filter(early_expander == 0)
 
@@ -67,7 +67,7 @@ stargazer(b1, b4, type="text", keep="TREATED",
           column.labels=c("Baseline rule", "Fractional-year rule"))
 
 # Comparison group checks
-# Never-adopters oly: drop the 7 states that expanded after 2019
+# Never-adopters only: drop the 7 states that expanded after 2019
 df_never <- df %>%
   filter(is.na(first_treated_year) | first_treated_year<=2019)
 
@@ -75,7 +75,7 @@ df_never <- df %>%
 df_clean <- df %>%
   filter(first_treated_year %in% 2014 | is.na(first_treated_year) | first_treated_year>2019)
 
-# Check the number of stated in each sample
+# Check the number of states in each sample
 length(unique(df_never$STATEFIP))
 length(unique(df_clean$STATEFIP))
 
